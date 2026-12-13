@@ -58,7 +58,10 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem;color:var(--mute)}
 .row input{width:84px}
-.book{margin-bottom:18px}.book:last-child{margin-bottom:0}
+.tracker{margin-bottom:18px}.tracker:last-child{margin-bottom:0}
+.tracker-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.progress-fields{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.progress-fields label{display:block;color:var(--mute);font-size:.9rem;margin-bottom:4px}
 .note{color:var(--mute);font-size:.88rem;margin:8px 0 0}
 </style>
 </head>
@@ -107,20 +110,38 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 </section>
 
 <section class="card">
-  <h2>Mis libros</h2>
-  <div id="books" style="margin-top:12px"></div>
+  <div class="head"><h2>Mi progreso</h2></div>
+  <div id="media"></div>
+  <form id="media-form">
+    <input class="full" type="text" id="media-name" placeholder="Nombre del contenido" aria-label="Nombre del contenido" required>
+    <select class="full" id="media-type" aria-label="Tipo de contenido">
+      <option value="book">Libro</option>
+      <option value="movie">Película</option>
+      <option value="series">Serie</option>
+    </select>
+    <div class="progress-fields">
+      <div><label id="media-total-label" for="media-total">Total de páginas</label><input type="number" id="media-total" min="1" step="1" aria-label="Total de páginas" required></div>
+      <div><label id="media-done-label" for="media-done">Páginas leídas</label><input type="number" id="media-done" min="0" step="1" value="0" aria-label="Páginas leídas" required></div>
+    </div>
+    <button class="btn primary full" type="submit">Agregar a mi progreso</button>
+  </form>
+  <p class="note">Elige el tipo de contenido y registra cuánto llevas leído o visto.</p>
 </section>
 </main>
 
 <script>
-var BOOKS=[{id:"jp",t:"Jurassic Park",total:400},{id:"ot",t:"Objetos trashumantes",total:200}];
-var S={items:[],done:{},books:{}};
+var S={items:[],done:{},media:[]};
 try{var r=localStorage.getItem("agenda-v2");if(r)S=JSON.parse(r)}catch(e){}
-S.items=S.items||[];S.done=S.done||{};S.books=S.books||{};
+S.items=S.items||[];S.done=S.done||{};S.media=S.media||[];
 S.hide=S.hide||{};
 if((S.v||1)<5){
   S.items=S.items.filter(function(i){return !/^(d([1-9]|1[0-2])|w[1-5])$/.test(i.id)});
   S.v=5;
+  try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}
+}
+if((S.v||1)<6){
+  delete S.books;
+  S.v=6;
   try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}
 }
 function save(){try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}}
@@ -211,20 +232,82 @@ $("f").onsubmit=function(e){
   if(s==="one")it.date=sel;else if(s==="wk")it.wk=1;
   S.items.push(it);save();$("fn").value="";render();
 };
-function renderBooks(){
-  var el=$("books");el.innerHTML="";
-  BOOKS.forEach(function(b){
-    var s=S.books[b.id]||{page:0,total:b.total},p=s.total>0?Math.min(100,Math.round(s.page/s.total*100)):0;
-    var div=document.createElement("div");div.className="book";
-    div.innerHTML='<strong>'+b.t+'</strong><div class="bar"><i style="width:'+p+'%"></i></div><div class="row"><span>Página</span><input type="number" min="0" value="'+s.page+'" aria-label="Página actual de '+b.t+'"><span>de</span><input type="number" min="1" value="'+s.total+'" aria-label="Total de páginas de '+b.t+'"><span>('+p+'%)</span><button class="btn" type="button">+10</button></div>';
-    var ins=div.querySelectorAll("input");
-    function upd(){S.books[b.id]={page:+ins[0].value||0,total:+ins[1].value||1};save();renderBooks()}
-    ins[0].onchange=upd;ins[1].onchange=upd;
-    div.querySelector("button").onclick=function(){ins[0].value=(+ins[0].value||0)+10;upd()};
-    el.appendChild(div);
+var MEDIA_TYPES={
+  book:{label:"Libro",unit:"páginas",done:"Páginas leídas",step:10,verb:"leídas"},
+  movie:{label:"Película",unit:"minutos",done:"Minutos vistos",step:10,verb:"vistos"},
+  series:{label:"Serie",unit:"capítulos",done:"Capítulos vistos",step:1,verb:"vistos"}
+};
+function updateMediaLabels(){
+  var type=MEDIA_TYPES[$("media-type").value];
+  $("media-total-label").textContent="Total de "+type.unit;
+  $("media-done-label").textContent=type.done;
+  $("media-total").setAttribute("aria-label","Total de "+type.unit);
+  $("media-done").setAttribute("aria-label",type.done);
+}
+function renderMedia(){
+  var el=$("media");el.innerHTML="";
+  if(!S.media.length){
+    var empty=document.createElement("p");empty.className="note";empty.textContent="Todavía no agregas ningún contenido.";
+    el.appendChild(empty);
+  }
+  S.media.forEach(function(m){
+    var type=MEDIA_TYPES[m.type];
+    if(!type)return;
+    var total=Number(m.total),done=Number(m.done),pct=total>0?Math.min(100,Math.round(done/total*100)):0;
+    var card=document.createElement("div");card.className="tracker";
+    var heading=document.createElement("div");heading.className="tracker-title";
+    var title=document.createElement("strong");title.textContent=m.name;
+    var kind=document.createElement("span");kind.className="note";kind.textContent=type.label;
+    heading.appendChild(title);heading.appendChild(kind);
+    var bar=document.createElement("div");bar.className="bar";
+    var fill=document.createElement("i");fill.style.width=pct+"%";bar.appendChild(fill);
+    var row=document.createElement("div");row.className="row";
+    var progress=document.createElement("input");progress.type="number";progress.min="0";progress.max=String(total);progress.step="1";progress.value=String(done);progress.required=true;
+    progress.setAttribute("aria-label",type.done+" de "+m.name);
+    progress.oninput=function(){progress.setCustomValidity("")};
+    progress.onchange=function(){
+      var value=Number(progress.value);
+      if(!Number.isInteger(value)||value<0||value>total){
+        progress.setCustomValidity("El avance debe estar entre 0 y "+total+".");progress.reportValidity();return;
+      }
+      m.done=value;save();renderMedia();
+    };
+    var count=document.createElement("span");count.textContent="de "+total+" "+type.unit+" ("+pct+"%)";
+    var add=document.createElement("button");add.className="btn";add.type="button";add.textContent="+"+type.step;
+    add.setAttribute("aria-label","Agregar "+type.step+" "+type.unit+" "+type.verb+" a "+m.name);
+    add.onclick=function(){m.done=Math.min(total,Number(m.done)+type.step);save();renderMedia()};
+    var remove=document.createElement("button");remove.className="btn warn";remove.type="button";remove.textContent="Eliminar";
+    remove.setAttribute("aria-label","Eliminar "+m.name);
+    remove.onclick=function(){
+      if(window.confirm("¿Eliminar "+m.name+" de tu progreso?")){
+        S.media=S.media.filter(function(item){return item.id!==m.id});save();renderMedia();
+      }
+    };
+    row.appendChild(progress);row.appendChild(count);row.appendChild(add);row.appendChild(remove);
+    card.appendChild(heading);card.appendChild(bar);card.appendChild(row);el.appendChild(card);
   });
 }
-render();renderBooks();
+$("media-type").onchange=updateMediaLabels;
+$("media-name").oninput=function(){$("media-name").setCustomValidity("")};
+$("media-done").oninput=function(){$("media-done").setCustomValidity("")};
+$("media-total").oninput=function(){$("media-done").setCustomValidity("")};
+$("media-form").onsubmit=function(e){
+  e.preventDefault();
+  var name=$("media-name").value.trim(),type=$("media-type").value;
+  var total=Number($("media-total").value),done=Number($("media-done").value);
+  var nameInput=$("media-name");
+  var doneInput=$("media-done");
+  if(!name){nameInput.setCustomValidity("Escribe el nombre del contenido.");nameInput.reportValidity();return}
+  nameInput.setCustomValidity("");
+  if(!MEDIA_TYPES[type]||!Number.isInteger(total)||total<1||!Number.isInteger(done)||done<0)return;
+  if(done>total){
+    doneInput.setCustomValidity("El avance no puede superar el total.");doneInput.reportValidity();return;
+  }
+  doneInput.setCustomValidity("");
+  S.media.push({id:"m"+Date.now(),name:name,type:type,total:total,done:done});
+  save();$("media-name").value="";$("media-total").value="";$("media-done").value="0";renderMedia();
+};
+updateMediaLabels();render();renderMedia();
 </script>
 </body>
 </html>
