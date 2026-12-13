@@ -85,7 +85,7 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
   <div id="hid"></div>
   <form id="f">
     <input class="full" type="text" id="fn" placeholder="Nueva tarea" aria-label="Nueva tarea" required>
-    <input type="time" id="ft" value="09:00" aria-label="Hora">
+    <input type="time" id="ft" aria-label="Hora">
     <select id="fs" aria-label="Repetir">
       <option value="all">Todos los días</option>
       <option value="wk">Lunes a viernes</option>
@@ -93,7 +93,7 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
     </select>
     <button class="btn primary full" type="submit">Agregar tarea</button>
   </form>
-  <p class="note">Toca una tarea para marcarla. Con ⋯ la quitas de este día. Lo que agregues para varios días aparece en todo el calendario.</p>
+  <p class="note">Tu agenda se guarda solo en este navegador. Toca una tarea para marcarla. Con ⋯ la quitas de este día. Lo que agregues para varios días aparece en todo el calendario.</p>
 </section>
 
 <section class="card">
@@ -113,39 +113,14 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 </main>
 
 <script>
-var DEF=[
- {id:"d1",t:"07:00",n:"Llevar a papá al trabajo"},
- {id:"d2",t:"07:45",n:"No volver a dormirme y desayunar"},
- {id:"d3",t:"08:30",n:"Bloque 1: estudiar programación",main:1},
- {id:"d4",t:"10:15",n:"Comprar la comida y recados"},
- {id:"d5",t:"11:30",n:"Almuerzo y descanso"},
- {id:"d6",t:"12:30",n:"Bloque 2: practicar ejercicios",main:1},
- {id:"d7",t:"15:00",n:"Ejercicio"},
- {id:"d8",t:"16:00",n:"Ducha y arreglarme"},
- {id:"d9",t:"16:50",n:"Ir donde mi tía"},
- {id:"d10",t:"18:00",n:"Leer 15 minutos"},
- {id:"d11",t:"21:00",n:"Cierre del día: anotar 3 prioridades"},
- {id:"d12",t:"23:00",n:"Dormir"}
-];
 var BOOKS=[{id:"jp",t:"Jurassic Park",total:400},{id:"ot",t:"Objetos trashumantes",total:200}];
-var S={items:null,done:{},books:{}};
+var S={items:[],done:{},books:{}};
 try{var r=localStorage.getItem("agenda-v2");if(r)S=JSON.parse(r)}catch(e){}
-S.items=S.items||DEF;S.done=S.done||{};S.books=S.books||{};
-if((S.v||1)<3){
-  var WK=["d1","d2","d3","d4","d5","d6"];
-  S.items.forEach(function(i){if(WK.indexOf(i.id)>-1)i.wk=1});
-  [{id:"w1",t:"10:30",n:"Levantarme y desayunar"},{id:"w2",t:"11:00",n:"Comprar la comida y recados"},{id:"w3",t:"12:00",n:"Bloque 1: estudiar programación",main:1},{id:"w4",t:"13:30",n:"Almuerzo y descanso"},{id:"w5",t:"14:00",n:"Bloque 2: practicar ejercicios",main:1}].forEach(function(x){
-    if(!S.items.some(function(i){return i.id===x.id})){x.we=1;S.items.push(x)}
-  });
-  S.v=3;
-  try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}
-}
+S.items=S.items||[];S.done=S.done||{};S.books=S.books||{};
 S.hide=S.hide||{};
-if((S.v||1)<4){
-  var WK4=["d1","d2","d3","d4","d5","d6"];
-  DEF.forEach(function(d){if(!S.items.some(function(i){return i.id===d.id})){var c=JSON.parse(JSON.stringify(d));if(WK4.indexOf(c.id)>-1)c.wk=1;S.items.push(c)}});
-  [{id:"w1",t:"10:30",n:"Levantarme y desayunar"},{id:"w2",t:"11:00",n:"Comprar la comida y recados"},{id:"w3",t:"12:00",n:"Bloque 1: estudiar programación",main:1},{id:"w4",t:"13:30",n:"Almuerzo y descanso"},{id:"w5",t:"14:00",n:"Bloque 2: practicar ejercicios",main:1}].forEach(function(x){if(!S.items.some(function(i){return i.id===x.id})){x.we=1;S.items.push(x)}});
-  S.v=4;
+if((S.v||1)<5){
+  S.items=S.items.filter(function(i){return !/^(d([1-9]|1[0-2])|w[1-5])$/.test(i.id)});
+  S.v=5;
   try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}
 }
 function save(){try{localStorage.setItem("agenda-v2",JSON.stringify(S))}catch(e){}}
@@ -188,7 +163,7 @@ function renderDay(){
   var l=list(sel),h="";
   l.forEach(function(i){
     var on=isDone(sel,i.id),open=menu===i.id;
-    h+='<div class="item"><div class="line"><button class="rowb" data-id="'+i.id+'" aria-pressed="'+on+'"><span class="chk'+(i.main?' main':'')+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="time">'+fmt(i.t)+'</span><span class="name'+(on?' off':'')+'">'+i.n+'</span></button><button class="more" data-m="'+i.id+'" aria-label="Opciones de '+i.n+'" aria-expanded="'+open+'">⋯</button></div>';
+    h+='<div class="item"><div class="line"><button class="rowb" data-id="'+i.id+'" aria-pressed="'+on+'"><span class="chk'+(i.main?' main':'')+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="time">'+(i.t?fmt(i.t):'')+'</span><span class="name'+(on?' off':'')+'">'+i.n+'</span></button><button class="more" data-m="'+i.id+'" aria-label="Opciones de '+i.n+'" aria-expanded="'+open+'">⋯</button></div>';
     if(open)h+='<div class="menu"><button class="btn" data-h="'+i.id+'">Quitar solo de este día</button>'+(i.date?'':'<button class="btn warn" data-x="'+i.id+'">'+(armed===i.id?'Toca otra vez para confirmar':'Borrar de todos los días')+'</button>')+'</div>';
     h+='</div>';
   });
@@ -230,7 +205,7 @@ $("next").onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);
 $("hoybtn").onclick=function(){sel=todayK;cur=new Date(now.getFullYear(),now.getMonth(),1);armed=null;menu=null;render()};
 $("f").onsubmit=function(e){
   e.preventDefault();
-  var it={id:"u"+Date.now(),t:$("ft").value||"09:00",n:$("fn").value.trim()};
+  var it={id:"u"+Date.now(),t:$("ft").value,n:$("fn").value.trim()};
   if(!it.n)return;
   var s=$("fs").value;
   if(s==="one")it.date=sel;else if(s==="wk")it.wk=1;
