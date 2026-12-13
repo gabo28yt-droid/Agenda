@@ -62,6 +62,7 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 .tracker-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .progress-fields{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .progress-fields label{display:block;color:var(--mute);font-size:.9rem;margin-bottom:4px}
+.backup-error{color:var(--warn)}
 .note{color:var(--mute);font-size:.88rem;margin:8px 0 0}
 </style>
 </head>
@@ -110,7 +111,7 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 </section>
 
 <section class="card">
-  <div class="head"><h2>Mi progreso </h2></div>
+  <div class="head"><h2>Mi progreso</h2></div>
   <p class="head">
     agrega algún nuevo pasatiempo que has adquirido
   </p>
@@ -129,6 +130,23 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
     <button class="btn primary full" type="submit">Agregar a mi progreso</button>
   </form>
   <p class="note">Elige el tipo de contenido y registra cuánto llevas leído o visto.</p>
+</section>
+
+<section class="card">
+  <h2>Respaldo</h2>
+  <p class="note">Descarga una copia de tu agenda o restaura una anterior. Los archivos se procesan solo en este navegador.</p>
+  <div class="rest">
+    <button class="btn" type="button" id="export-backup">Descargar respaldo</button>
+    <input type="file" id="backup-file" accept=".json,application/json" aria-label="Seleccionar archivo de respaldo">
+  </div>
+  <p class="note" id="backup-message" role="status" aria-live="polite"></p>
+  <div id="backup-preview" hidden>
+    <p class="note" id="backup-summary"></p>
+    <div class="rest">
+      <button class="btn primary" type="button" id="restore-backup">Restaurar copia</button>
+      <button class="btn" type="button" id="cancel-backup">Cancelar</button>
+    </div>
+  </div>
 </section>
 </main>
 
@@ -166,6 +184,7 @@ function isHidden(k,id){return !!(S.hide&&S.hide[k]&&S.hide[k].indexOf(id)>-1)}
 function pctOf(k){var l=list(k);if(!l.length)return 0;return l.filter(function(i){return isDone(k,i.id)}).length/l.length}
 function mainDone(k){return list(k).some(function(i){return i.main&&isDone(k,i.id)})}
 function $(id){return document.getElementById(id)}
+function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function fmt(t){var p=t.split(":"),h=+p[0],s=h>=12?"pm":"am";h=h%12||12;return h+":"+p[1]+" "+s}
 
 function renderCal(){
@@ -187,8 +206,8 @@ function renderDay(){
   var l=list(sel),h="";
   l.forEach(function(i){
     var on=isDone(sel,i.id),open=menu===i.id;
-    h+='<div class="item"><div class="line"><button class="rowb" data-id="'+i.id+'" aria-pressed="'+on+'"><span class="chk'+(i.main?' main':'')+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="time">'+(i.t?fmt(i.t):'')+'</span><span class="name'+(on?' off':'')+'">'+i.n+'</span></button><button class="more" data-m="'+i.id+'" aria-label="Opciones de '+i.n+'" aria-expanded="'+open+'">⋯</button></div>';
-    if(open)h+='<div class="menu"><button class="btn" data-h="'+i.id+'">Quitar solo de este día</button>'+(i.date?'':'<button class="btn warn" data-x="'+i.id+'">'+(armed===i.id?'Toca otra vez para confirmar':'Borrar de todos los días')+'</button>')+'</div>';
+    h+='<div class="item"><div class="line"><button class="rowb" data-id="'+esc(i.id)+'" aria-pressed="'+on+'"><span class="chk'+(i.main?' main':'')+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="time">'+(i.t?fmt(i.t):'')+'</span><span class="name'+(on?' off':'')+'">'+esc(i.n)+'</span></button><button class="more" data-m="'+esc(i.id)+'" aria-label="Opciones de '+esc(i.n)+'" aria-expanded="'+open+'">⋯</button></div>';
+    if(open)h+='<div class="menu"><button class="btn" data-h="'+esc(i.id)+'">Quitar solo de este día</button>'+(i.date?'':'<button class="btn warn" data-x="'+esc(i.id)+'">'+(armed===i.id?'Toca otra vez para confirmar':'Borrar de todos los días')+'</button>')+'</div>';
     h+='</div>';
   });
   var el=$("items");
@@ -218,7 +237,7 @@ function renderStats(){
 }
 function renderHidden(){
   var ids=(S.hide&&S.hide[sel])||[],h="";
-  S.items.forEach(function(i){if(applies(i,sel)&&ids.indexOf(i.id)>-1)h+='<button class="btn" data-r="'+i.id+'">+ '+i.n+'</button>'});
+  S.items.forEach(function(i){if(applies(i,sel)&&ids.indexOf(i.id)>-1)h+='<button class="btn" data-r="'+esc(i.id)+'">+ '+esc(i.n)+'</button>'});
   $("hid").innerHTML=h?'<p class="note">Quitadas de este día (toca para volver a ponerlas):</p><div class="rest">'+h+'</div>':'';
   $("hid").querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){S.hide[sel]=S.hide[sel].filter(function(x){return x!==b.dataset.r});save();render()}});
 }
@@ -309,6 +328,96 @@ $("media-form").onsubmit=function(e){
   doneInput.setCustomValidity("");
   S.media.push({id:"m"+Date.now(),name:name,type:type,total:total,done:done});
   save();$("media-name").value="";$("media-total").value="";$("media-done").value="0";renderMedia();
+};
+var pendingBackup=null;
+function isObject(value){return !!value&&typeof value==="object"&&!Array.isArray(value)}
+function validBackup(backup){
+  if(!isObject(backup)||backup.app!=="agenda"||backup.formatVersion!==1||typeof backup.createdAt!=="string"||isNaN(Date.parse(backup.createdAt))||!isObject(backup.data))return false;
+  var data=backup.data;
+  if(data.v!==6||!Array.isArray(data.items)||!Array.isArray(data.media)||!isObject(data.done)||!isObject(data.hide))return false;
+  var ids=[];
+  for(var i=0;i<data.items.length;i++){
+    var item=data.items[i];
+    if(!isObject(item)||typeof item.id!=="string"||!item.id||typeof item.n!=="string"||!item.n.trim()||typeof item.t!=="string"||(item.t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(item.t)))return false;
+    if(item.date!==undefined&&(typeof item.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)))return false;
+    if(ids.indexOf(item.id)>-1)return false;
+    ids.push(item.id);
+  }
+  for(var day in data.done){
+    if(Object.prototype.hasOwnProperty.call(data.done,day)){
+      if(!isObject(data.done[day]))return false;
+      for(var id in data.done[day]){
+        if(Object.prototype.hasOwnProperty.call(data.done[day],id)&&typeof data.done[day][id]!=="boolean")return false;
+      }
+    }
+  }
+  for(var hiddenDay in data.hide){
+    if(Object.prototype.hasOwnProperty.call(data.hide,hiddenDay)){
+      if(!Array.isArray(data.hide[hiddenDay]))return false;
+      for(var h=0;h<data.hide[hiddenDay].length;h++){if(typeof data.hide[hiddenDay][h]!=="string")return false}
+    }
+  }
+  ids=[];
+  for(var m=0;m<data.media.length;m++){
+    var media=data.media[m];
+    if(!isObject(media)||typeof media.id!=="string"||!media.id||typeof media.name!=="string"||!media.name.trim()||!MEDIA_TYPES[media.type]||!Number.isInteger(media.total)||media.total<1||!Number.isInteger(media.done)||media.done<0||media.done>media.total)return false;
+    if(ids.indexOf(media.id)>-1)return false;
+    ids.push(media.id);
+  }
+  return true;
+}
+function setBackupMessage(message,error){
+  var el=$("backup-message");el.textContent=message;el.className="note"+(error?" backup-error":"");
+}
+function downloadBackup(state,prefix){
+  var backup={app:"agenda",formatVersion:1,createdAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(state))};
+  var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  var filename=prefix+"-"+backup.createdAt.slice(0,10)+".json";
+  var url=window.URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;link.style.display="none";
+  try{
+    document.body.appendChild(link);link.click();
+  }finally{
+    if(link.parentNode)document.body.removeChild(link);
+    window.setTimeout(function(){window.URL.revokeObjectURL(url)},1000);
+  }
+  return filename;
+}
+$("export-backup").onclick=function(){
+  try{setBackupMessage("Se generó la descarga "+downloadBackup(S,"agenda-respaldo")+".",false)}
+  catch(error){setBackupMessage("No se pudo crear el respaldo: "+(error.message||"error inesperado")+".",true)}
+};
+$("backup-file").onchange=function(){
+  var file=this.files&&this.files[0];
+  this.value="";pendingBackup=null;$("backup-preview").hidden=true;setBackupMessage("",false);
+  if(!file)return;
+  var reader;
+  try{reader=new FileReader()}catch(error){setBackupMessage("Este navegador no puede leer archivos de respaldo.",true);return}
+  reader.onload=function(){
+    var backup;
+    try{backup=JSON.parse(reader.result)}catch(error){setBackupMessage("El archivo seleccionado no contiene JSON válido.",true);return}
+    if(!validBackup(backup)){setBackupMessage("El archivo no es un respaldo válido o su formato no es compatible.",true);return}
+    pendingBackup=backup.data;
+    $("backup-summary").textContent="Respaldo del "+new Date(backup.createdAt).toLocaleString()+": "+backup.data.items.length+" tareas y "+backup.data.media.length+" contenidos. Restaurarlo reemplazará los datos actuales; antes se descargará una copia de seguridad.";
+    $("backup-preview").hidden=false;
+  };
+  reader.onerror=function(){setBackupMessage("No se pudo leer el archivo seleccionado.",true)};
+  try{reader.readAsText(file)}catch(error){setBackupMessage("No se pudo leer el archivo: "+(error.message||"error inesperado")+".",true)}
+};
+$("restore-backup").onclick=function(){
+  if(!pendingBackup)return;
+  var safetyFile;
+  try{safetyFile=downloadBackup(S,"agenda-seguridad")}
+  catch(error){setBackupMessage("No se pudo crear la copia de seguridad previa; no se restauraron los datos.",true);return}
+  try{localStorage.setItem("agenda-v2",JSON.stringify(pendingBackup))}
+  catch(error){setBackupMessage("No se pudo restaurar la copia. La agenda actual sigue intacta; se descargó "+safetyFile+".",true);return}
+  S=pendingBackup;pendingBackup=null;$("backup-preview").hidden=true;$("backup-file").value="";
+  setBackupMessage("Copia restaurada. La agenda anterior se descargó como "+safetyFile+".",false);
+  render();renderMedia();
+};
+$("cancel-backup").onclick=function(){
+  pendingBackup=null;$("backup-preview").hidden=true;$("backup-file").value="";
+  setBackupMessage("Restauración cancelada.",false);
 };
 updateMediaLabels();render();renderMedia();
 </script>
