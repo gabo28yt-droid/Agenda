@@ -6,10 +6,10 @@
 <title>Mi agenda y progreso</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{--bg:#eef2f6;--card:#fff;--ink:#1b2a3a;--mute:#5d6b7a;--line:#d6dee7;--acc:#0f8b8d;--acc2:#e8a33d;--empty:#e3e9ef;--warn:#b3261e;
+:root{--bg:#eef2f6;--card:#fff;--ink:#1b2a3a;--mute:#5d6b7a;--line:#d6dee7;--acc:#0f8b8d;--on-acc:#fff;--acc2:#e8a33d;--on-acc2:#1b2a3a;--empty:#e3e9ef;--warn:#b3261e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9aa9b8;--line:#2a3846;--acc:#3cc4c6;--acc2:#f0b85a;--empty:#26333f;--warn:#ff8a80}}
-:root[data-theme="dark"]{--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9aa9b8;--line:#2a3846;--acc:#3cc4c6;--acc2:#f0b85a;--empty:#26333f;--warn:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9aa9b8;--line:#2a3846;--acc:#3cc4c6;--on-acc:#0f1720;--acc2:#f0b85a;--on-acc2:#1b2a3a;--empty:#26333f;--warn:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0f1720;--card:#18232f;--ink:#e8eef4;--mute:#9aa9b8;--line:#2a3846;--acc:#3cc4c6;--on-acc:#0f1720;--acc2:#f0b85a;--on-acc2:#1b2a3a;--empty:#26333f;--warn:#ff8a80}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:17px;line-height:1.45}
@@ -27,7 +27,7 @@ h2{font-size:1.2rem}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
 .head h2{flex:1;text-align:center}
 .btn{min-height:46px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;cursor:pointer}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 .btn.warn{color:var(--warn);border-color:var(--warn)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .w{text-align:center;font-size:.85rem;color:var(--mute)}
@@ -44,7 +44,7 @@ h2{font-size:1.2rem}
 .rowb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;background:none;border:0;padding:6px 0;color:inherit;text-align:left;cursor:pointer}
 .chk{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--empty);display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:18px}
 .chk.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.chk.main.on{background:var(--acc2);border-color:var(--acc2);color:#1b2a3a}
+.chk.main.on{background:var(--acc2);border-color:var(--acc2);color:var(--on-acc2)}
 .time{color:var(--mute);font-size:.85rem;width:68px;flex:none;white-space:nowrap}
 .name{flex:1;min-width:0}
 .name.off{color:var(--mute);text-decoration:line-through}
@@ -63,6 +63,14 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 .progress-fields{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .progress-fields label{display:block;color:var(--mute);font-size:.9rem;margin-bottom:4px}
 .backup-error{color:var(--warn)}
+.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.theme-option{min-height:62px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
+.theme-option[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.swatches{display:flex;gap:5px;margin-top:6px}
+.swatches i{width:16px;height:16px;border:1px solid var(--line);border-radius:50%}
+.custom-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.custom-colors label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem}
+.custom-colors input[type=color]{height:42px;width:50px;min-height:42px;padding:4px}
 .note{color:var(--mute);font-size:.88rem;margin:8px 0 0}
 </style>
 </head>
@@ -132,6 +140,32 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
   <p class="note">Elige el tipo de contenido y registra cuánto llevas leído o visto.</p>
 </section>
 
+<section class="card" id="appearance">
+  <h2>Colores de la app</h2>
+  <p class="note">Elige un tema o crea una combinación propia. Tu preferencia se guarda en este navegador.</p>
+  <div class="theme-options" id="theme-options">
+    <button class="theme-option" type="button" data-preset="system" aria-pressed="false">Automático<span class="swatches"><i style="background:#eef2f6"></i><i style="background:#0f8b8d"></i><i style="background:#1b2a3a"></i></span></button>
+    <button class="theme-option" type="button" data-preset="lila" aria-pressed="false">Lila<span class="swatches"><i style="background:#f4efff"></i><i style="background:#7652a6"></i><i style="background:#352a48"></i></span></button>
+    <button class="theme-option" type="button" data-preset="rosa" aria-pressed="false">Rosa<span class="swatches"><i style="background:#fff0f4"></i><i style="background:#bd496f"></i><i style="background:#492b37"></i></span></button>
+    <button class="theme-option" type="button" data-preset="celeste" aria-pressed="false">Celeste<span class="swatches"><i style="background:#edf7ff"></i><i style="background:#347eaa"></i><i style="background:#233b50"></i></span></button>
+    <button class="theme-option" type="button" data-preset="navy" aria-pressed="false">Navy<span class="swatches"><i style="background:#17243a"></i><i style="background:#76abe8"></i><i style="background:#f1f5fb"></i></span></button>
+    <button class="theme-option" type="button" data-preset="bosque" aria-pressed="false">Verde bosque<span class="swatches"><i style="background:#edf4ef"></i><i style="background:#39765a"></i><i style="background:#23372c"></i></span></button>
+    <button class="theme-option" type="button" data-preset="custom" aria-pressed="false">Personalizado<span class="swatches"><i style="background:#f4efff"></i><i style="background:#8c68c5"></i><i style="background:#352a48"></i></span></button>
+  </div>
+  <div class="custom-colors" id="custom-colors" hidden>
+    <label>Fondo<input type="color" data-color="bg"></label>
+    <label>Tarjetas<input type="color" data-color="card"></label>
+    <label>Texto<input type="color" data-color="ink"></label>
+    <label>Texto secundario<input type="color" data-color="mute"></label>
+    <label>Color principal<input type="color" data-color="acc"></label>
+    <label>Color secundario<input type="color" data-color="acc2"></label>
+    <label>Bordes<input type="color" data-color="line"></label>
+    <label>Espacios vacíos<input type="color" data-color="empty"></label>
+    <label>Alertas<input type="color" data-color="warn"></label>
+  </div>
+  <p class="note" id="theme-message" role="status" aria-live="polite"></p>
+</section>
+
 <section class="card">
   <h2>Respaldo</h2>
   <p class="note">Descarga una copia de tu agenda o restaura una anterior. Los archivos se procesan solo en este navegador.</p>
@@ -155,6 +189,7 @@ var S={items:[],done:{},media:[]};
 try{var r=localStorage.getItem("agenda-v2");if(r)S=JSON.parse(r)}catch(e){}
 S.items=S.items||[];S.done=S.done||{};S.media=S.media||[];
 S.hide=S.hide||{};
+S.theme=S.theme&&typeof S.theme==="object"?S.theme:{preset:"system"};
 if((S.v||1)<5){
   S.items=S.items.filter(function(i){return !/^(d([1-9]|1[0-2])|w[1-5])$/.test(i.id)});
   S.v=5;
@@ -266,6 +301,56 @@ function updateMediaLabels(){
   $("media-total").setAttribute("aria-label","Total de "+type.unit);
   $("media-done").setAttribute("aria-label",type.done);
 }
+var THEME_VARIABLES=["bg","card","ink","mute","line","acc","on-acc","acc2","on-acc2","empty","warn"];
+var THEME_PRESETS={
+  lila:{"bg":"#f4efff","card":"#ffffff","ink":"#352a48","mute":"#70627f","line":"#e4d9f1","acc":"#7652a6","on-acc":"#ffffff","acc2":"#d68aae","on-acc2":"#352a48","empty":"#eee7f5","warn":"#a3364f"},
+  rosa:{"bg":"#fff0f4","card":"#ffffff","ink":"#492b37","mute":"#81636f","line":"#f0dce3","acc":"#bd496f","on-acc":"#ffffff","acc2":"#e3a34f","on-acc2":"#382a1b","empty":"#f6e8ed","warn":"#ad334b"},
+  celeste:{"bg":"#edf7ff","card":"#ffffff","ink":"#233b50","mute":"#617a8d","line":"#d8e6ef","acc":"#347eaa","on-acc":"#ffffff","acc2":"#e6a84b","on-acc2":"#382c18","empty":"#e4f0f7","warn":"#a83d35"},
+  navy:{"bg":"#17243a","card":"#1e2e46","ink":"#f1f5fb","mute":"#aabbd0","line":"#354861","acc":"#76abe8","on-acc":"#14243a","acc2":"#e7ae62","on-acc2":"#30230f","empty":"#293a52","warn":"#ff9a91"},
+  bosque:{"bg":"#edf4ef","card":"#ffffff","ink":"#23372c","mute":"#617669","line":"#d9e5db","acc":"#39765a","on-acc":"#ffffff","acc2":"#bd9652","on-acc2":"#302412","empty":"#e5eee7","warn":"#ac463b"}
+};
+var THEME_CUSTOM_KEYS=["bg","card","ink","mute","line","acc","acc2","empty","warn"];
+function validTheme(theme){
+  if(!theme||typeof theme!=="object"||Array.isArray(theme))return false;
+  if(theme.preset!=="system"&&theme.preset!=="custom"&&!Object.prototype.hasOwnProperty.call(THEME_PRESETS,theme.preset))return false;
+  if(theme.custom===undefined)return theme.preset!=="custom";
+  if(!theme.custom||typeof theme.custom!=="object"||Array.isArray(theme.custom))return false;
+  return THEME_CUSTOM_KEYS.every(function(name){return typeof theme.custom[name]==="string"&&/^#[0-9a-f]{6}$/i.test(theme.custom[name])});
+}
+function contrastColor(hex){
+  var red=parseInt(hex.slice(1,3),16)/255,green=parseInt(hex.slice(3,5),16)/255,blue=parseInt(hex.slice(5,7),16)/255;
+  function channel(value){return value<=0.04045?value/12.92:Math.pow((value+0.055)/1.055,2.4)}
+  return 0.2126*channel(red)+0.7152*channel(green)+0.0722*channel(blue)>0.42?"#1b2a3a":"#ffffff";
+}
+function setTheme(preset,custom){
+  var root=document.documentElement,values;
+  if(preset!=="system"&&preset!=="custom"&&!Object.prototype.hasOwnProperty.call(THEME_PRESETS,preset))preset="system";
+  if(preset==="system"){
+    THEME_VARIABLES.forEach(function(name){root.style.removeProperty("--"+name)});
+    root.removeAttribute("data-theme");
+  }else{
+    values=THEME_PRESETS[preset]||THEME_PRESETS.lila;
+    root.setAttribute("data-theme","light");
+    THEME_VARIABLES.forEach(function(name){root.style.setProperty("--"+name,values[name])});
+    if(preset==="custom"){
+      THEME_CUSTOM_KEYS.forEach(function(name){root.style.setProperty("--"+name,custom[name])});
+      root.style.setProperty("--on-acc",contrastColor(custom.acc));
+      root.style.setProperty("--on-acc2",contrastColor(custom.acc2));
+    }
+  }
+  $("custom-colors").hidden=preset!=="custom";
+  $("theme-options").querySelectorAll("[data-preset]").forEach(function(button){
+    button.setAttribute("aria-pressed",button.dataset.preset===preset?"true":"false");
+  });
+  if(preset==="custom")$("custom-colors").querySelectorAll("[data-color]").forEach(function(input){input.value=custom[input.dataset.color]});
+}
+function saveTheme(preset,custom){
+  var savedCustom=custom||(S.theme&&S.theme.custom);
+  S.theme={preset:preset};
+  if(savedCustom)S.theme.custom=savedCustom;
+  save();setTheme(preset,custom);
+  $("theme-message").textContent="Tema guardado en este navegador.";
+}
 function renderMedia(){
   var el=$("media");el.innerHTML="";
   if(!S.media.length){
@@ -329,12 +414,32 @@ $("media-form").onsubmit=function(e){
   S.media.push({id:"m"+Date.now(),name:name,type:type,total:total,done:done});
   save();$("media-name").value="";$("media-total").value="";$("media-done").value="0";renderMedia();
 };
+var DEFAULT_CUSTOM_THEME={"bg":"#f4efff","card":"#ffffff","ink":"#352a48","mute":"#70627f","line":"#e4d9f1","acc":"#7652a6","acc2":"#d68aae","empty":"#eee7f5","warn":"#a3364f"};
+$("theme-options").querySelectorAll("[data-preset]").forEach(function(button){
+  button.onclick=function(){
+    var preset=button.dataset.preset;
+    if(preset==="custom"){
+      var custom={};
+      THEME_CUSTOM_KEYS.forEach(function(name){custom[name]=S.theme.custom&&/^#[0-9a-f]{6}$/i.test(S.theme.custom[name])?S.theme.custom[name]:DEFAULT_CUSTOM_THEME[name]});
+      saveTheme(preset,custom);
+    }else saveTheme(preset,null);
+  };
+});
+$("custom-colors").querySelectorAll("[data-color]").forEach(function(input){
+  input.onchange=function(){
+    var custom={};
+    THEME_CUSTOM_KEYS.forEach(function(name){custom[name]=S.theme.custom&&S.theme.custom[name]||DEFAULT_CUSTOM_THEME[name]});
+    custom[input.dataset.color]=input.value;
+    saveTheme("custom",custom);
+  };
+});
 var pendingBackup=null;
 function isObject(value){return !!value&&typeof value==="object"&&!Array.isArray(value)}
 function validBackup(backup){
   if(!isObject(backup)||backup.app!=="agenda"||backup.formatVersion!==1||typeof backup.createdAt!=="string"||isNaN(Date.parse(backup.createdAt))||!isObject(backup.data))return false;
   var data=backup.data;
   if(data.v!==6||!Array.isArray(data.items)||!Array.isArray(data.media)||!isObject(data.done)||!isObject(data.hide))return false;
+  if(data.theme!==undefined&&!validTheme(data.theme))return false;
   var ids=[];
   for(var i=0;i<data.items.length;i++){
     var item=data.items[i];
@@ -411,7 +516,10 @@ $("restore-backup").onclick=function(){
   catch(error){setBackupMessage("No se pudo crear la copia de seguridad previa; no se restauraron los datos.",true);return}
   try{localStorage.setItem("agenda-v2",JSON.stringify(pendingBackup))}
   catch(error){setBackupMessage("No se pudo restaurar la copia. La agenda actual sigue intacta; se descargó "+safetyFile+".",true);return}
-  S=pendingBackup;pendingBackup=null;$("backup-preview").hidden=true;$("backup-file").value="";
+  S=pendingBackup;pendingBackup=null;
+  if(!validTheme(S.theme))S.theme={preset:"system"};
+  setTheme(S.theme.preset,S.theme.custom);
+  $("backup-preview").hidden=true;$("backup-file").value="";
   setBackupMessage("Copia restaurada. La agenda anterior se descargó como "+safetyFile+".",false);
   render();renderMedia();
 };
@@ -419,7 +527,10 @@ $("cancel-backup").onclick=function(){
   pendingBackup=null;$("backup-preview").hidden=true;$("backup-file").value="";
   setBackupMessage("Restauración cancelada.",false);
 };
-updateMediaLabels();render();renderMedia();
+updateMediaLabels();
+if(!validTheme(S.theme))S.theme={preset:"system"};
+setTheme(S.theme.preset,S.theme.custom);
+render();renderMedia();
 </script>
 </body>
 </html>
