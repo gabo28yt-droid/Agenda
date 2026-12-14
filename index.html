@@ -168,12 +168,12 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
   <p class="note">Elige un tema; abre “Personalizar colores” para ajustar cada color.</p>
   <div class="theme-options" id="theme-options">
     <button class="theme-option" type="button" data-preset="system" aria-pressed="false">Automático<span class="swatches"><i style="background:#eef2f6"></i><i style="background:#0f8b8d"></i><i style="background:#1b2a3a"></i></span></button>
-    <button class="theme-option" type="button" data-preset="lila" aria-pressed="false">Lila<span class="swatches"><i style="background:#f4efff"></i><i style="background:#7652a6"></i><i style="background:#352a48"></i></span></button>
-    <button class="theme-option" type="button" data-preset="rosa" aria-pressed="false">Rosa<span class="swatches"><i style="background:#fff0f4"></i><i style="background:#bd496f"></i><i style="background:#492b37"></i></span></button>
-    <button class="theme-option" type="button" data-preset="celeste" aria-pressed="false">Celeste<span class="swatches"><i style="background:#edf7ff"></i><i style="background:#347eaa"></i><i style="background:#233b50"></i></span></button>
+    <button class="theme-option" type="button" data-preset="lila" aria-pressed="false">Lila<span class="swatches"><i style="background:#21172e"></i><i style="background:#b899e5"></i><i style="background:#f5efff"></i></span></button>
+    <button class="theme-option" type="button" data-preset="rosa" aria-pressed="false">Rosa<span class="swatches"><i style="background:#28151e"></i><i style="background:#f08aab"></i><i style="background:#fff1f4"></i></span></button>
+    <button class="theme-option" type="button" data-preset="celeste" aria-pressed="false">Celeste<span class="swatches"><i style="background:#132333"></i><i style="background:#77c4f2"></i><i style="background:#eff8ff"></i></span></button>
     <button class="theme-option" type="button" data-preset="navy" aria-pressed="false">Navy<span class="swatches"><i style="background:#17243a"></i><i style="background:#76abe8"></i><i style="background:#f1f5fb"></i></span></button>
-    <button class="theme-option" type="button" data-preset="bosque" aria-pressed="false">Verde bosque<span class="swatches"><i style="background:#edf4ef"></i><i style="background:#39765a"></i><i style="background:#23372c"></i></span></button>
-    <button class="theme-option" type="button" data-preset="custom" aria-pressed="false">Personalizado<span class="swatches"><i style="background:#f4efff"></i><i style="background:#8c68c5"></i><i style="background:#352a48"></i></span></button>
+    <button class="theme-option" type="button" data-preset="bosque" aria-pressed="false">Verde bosque<span class="swatches"><i style="background:#14251b"></i><i style="background:#78bf91"></i><i style="background:#eef8f0"></i></span></button>
+    <button class="theme-option" type="button" data-preset="custom" aria-pressed="false">Personalizado<span class="swatches"><i style="background:#21172e"></i><i style="background:#b899e5"></i><i style="background:#f5efff"></i></span></button>
   </div>
   <details id="custom-settings">
   <summary>Personalizar colores</summary>
@@ -337,11 +337,11 @@ function updateMediaLabels(){
 }
 var THEME_VARIABLES=["bg","card","ink","mute","line","acc","on-acc","acc2","on-acc2","empty","warn"];
 var THEME_PRESETS={
-  lila:{"bg":"#f4efff","card":"#ffffff","ink":"#352a48","mute":"#70627f","line":"#e4d9f1","acc":"#7652a6","on-acc":"#ffffff","acc2":"#d68aae","on-acc2":"#352a48","empty":"#eee7f5","warn":"#a3364f"},
-  rosa:{"bg":"#fff0f4","card":"#ffffff","ink":"#492b37","mute":"#81636f","line":"#f0dce3","acc":"#bd496f","on-acc":"#ffffff","acc2":"#e3a34f","on-acc2":"#382a1b","empty":"#f6e8ed","warn":"#ad334b"},
-  celeste:{"bg":"#edf7ff","card":"#ffffff","ink":"#233b50","mute":"#617a8d","line":"#d8e6ef","acc":"#347eaa","on-acc":"#ffffff","acc2":"#e6a84b","on-acc2":"#382c18","empty":"#e4f0f7","warn":"#a83d35"},
+  lila:{"bg":"#21172e","card":"#2d2140","ink":"#f5efff","mute":"#c1b2d3","line":"#49395d","acc":"#b899e5","on-acc":"#2a1b3c","acc2":"#e59bbd","on-acc2":"#35212b","empty":"#3c2d50","warn":"#ff9aaf"},
+  rosa:{"bg":"#28151e","card":"#39202c","ink":"#fff1f4","mute":"#d2aeba","line":"#593543","acc":"#f08aab","on-acc":"#431e30","acc2":"#f0bf78","on-acc2":"#382c1b","empty":"#4a2d3a","warn":"#ff9aa1"},
+  celeste:{"bg":"#132333","card":"#1c3448","ink":"#eff8ff","mute":"#b2c7d7","line":"#304e65","acc":"#77c4f2","on-acc":"#123047","acc2":"#f1c276","on-acc2":"#392d18","empty":"#294258","warn":"#ff9b91"},
   navy:{"bg":"#17243a","card":"#1e2e46","ink":"#f1f5fb","mute":"#aabbd0","line":"#354861","acc":"#76abe8","on-acc":"#14243a","acc2":"#e7ae62","on-acc2":"#30230f","empty":"#293a52","warn":"#ff9a91"},
-  bosque:{"bg":"#edf4ef","card":"#ffffff","ink":"#23372c","mute":"#617669","line":"#d9e5db","acc":"#39765a","on-acc":"#ffffff","acc2":"#bd9652","on-acc2":"#302412","empty":"#e5eee7","warn":"#ac463b"}
+  bosque:{"bg":"#14251b","card":"#1e3527","ink":"#eef8f0","mute":"#b1c8b7","line":"#324c39","acc":"#78bf91","on-acc":"#142b1d","acc2":"#dfba70","on-acc2":"#332711","empty":"#293f30","warn":"#ff978b"}
 };
 var THEME_CUSTOM_KEYS=["bg","card","ink","mute","line","acc","acc2","empty","warn"];
 function validTheme(theme){
@@ -450,7 +450,7 @@ $("media-form").onsubmit=function(e){
   S.media.push({id:"m"+Date.now(),name:name,type:type,total:total,done:done});
   save();$("media-name").value="";$("media-total").value="";$("media-done").value="0";renderMedia();
 };
-var DEFAULT_CUSTOM_THEME={"bg":"#f4efff","card":"#ffffff","ink":"#352a48","mute":"#70627f","line":"#e4d9f1","acc":"#7652a6","acc2":"#d68aae","empty":"#eee7f5","warn":"#a3364f"};
+var DEFAULT_CUSTOM_THEME={"bg":"#21172e","card":"#2d2140","ink":"#f5efff","mute":"#c1b2d3","line":"#49395d","acc":"#b899e5","acc2":"#e59bbd","empty":"#3c2d50","warn":"#ff9aaf"};
 $("theme-options").querySelectorAll("[data-preset]").forEach(function(button){
   button.onclick=function(){
     var preset=button.dataset.preset;
