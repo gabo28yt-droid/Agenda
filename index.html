@@ -39,7 +39,7 @@ h2{font-size:1.2rem}
 .day.alerta{border-color:var(--warn);color:var(--warn);font-weight:700}
 .day.alerta:after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--warn);z-index:2}
 .day.vacio{visibility:hidden}
-.day:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.rowb:focus-visible,.more:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.day:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.rowb:focus-visible,.more:focus-visible,.appearance-settings summary:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .item{border-bottom:1px solid var(--line)}
 .item.important{border-left:4px solid var(--warn);padding-left:8px}
 .item.important .name{color:var(--warn);font-weight:600}
@@ -59,6 +59,8 @@ h2{font-size:1.2rem}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 form .full{grid-column:1/-1}
 input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.form-option{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.form-option input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;accent-color:var(--warn)}
 .bar{height:14px;background:var(--empty);border-radius:7px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem;color:var(--mute)}
@@ -68,6 +70,14 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
 .progress-fields{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .progress-fields label{display:block;color:var(--mute);font-size:.9rem;margin-bottom:4px}
 .backup-error{color:var(--warn)}
+.appearance-settings summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;cursor:pointer;font-weight:600;list-style:none}
+.appearance-settings summary::-webkit-details-marker,.appearance-settings summary::marker{display:none}
+.appearance-settings summary:after{content:"＋";color:var(--mute);font-size:1.1rem}
+.appearance-settings[open]>summary:after{content:"−"}
+.appearance-settings details>summary:after{content:"＋"}
+.appearance-settings details[open]>summary:after{content:"−"}
+.theme-current{padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:.85rem;font-weight:400}
+.appearance-content{padding-top:8px}
 .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .theme-option{min-height:62px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}
 .theme-option[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -108,6 +118,7 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
       <option value="wk">Lunes a viernes</option>
       <option value="one">Solo este día</option>
     </select>
+    <label class="form-option full"><input type="checkbox" id="fimportant"><span>Marcar como importante (pendiente en rojo)</span></label>
     <button class="btn primary full" type="submit">Agregar tarea</button>
   </form>
   <p class="note">Tu agenda se guarda solo en este navegador. Toca una tarea para marcarla. Con ⋯ la quitas de este día. Lo que agregues para varios días aparece en todo el calendario.</p>
@@ -145,9 +156,12 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
   <p class="note">Elige el tipo de contenido y registra cuánto llevas leído o visto.</p>
 </section>
 
-<section class="card" id="appearance">
-  <h2>Colores de la app</h2>
-  <p class="note">Elige un tema o crea una combinación propia. Tu preferencia se guarda en este navegador.</p>
+<section class="card" id="settings">
+  <h2>Ajustes</h2>
+  <details class="appearance-settings" id="appearance">
+  <summary><span>Apariencia</span><span class="theme-current" id="current-theme">Automático</span></summary>
+  <div class="appearance-content">
+  <p class="note">Elige un tema; abre “Personalizar colores” para ajustar cada color.</p>
   <div class="theme-options" id="theme-options">
     <button class="theme-option" type="button" data-preset="system" aria-pressed="false">Automático<span class="swatches"><i style="background:#eef2f6"></i><i style="background:#0f8b8d"></i><i style="background:#1b2a3a"></i></span></button>
     <button class="theme-option" type="button" data-preset="lila" aria-pressed="false">Lila<span class="swatches"><i style="background:#f4efff"></i><i style="background:#7652a6"></i><i style="background:#352a48"></i></span></button>
@@ -157,7 +171,9 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
     <button class="theme-option" type="button" data-preset="bosque" aria-pressed="false">Verde bosque<span class="swatches"><i style="background:#edf4ef"></i><i style="background:#39765a"></i><i style="background:#23372c"></i></span></button>
     <button class="theme-option" type="button" data-preset="custom" aria-pressed="false">Personalizado<span class="swatches"><i style="background:#f4efff"></i><i style="background:#8c68c5"></i><i style="background:#352a48"></i></span></button>
   </div>
-  <div class="custom-colors" id="custom-colors" hidden>
+  <details id="custom-settings">
+  <summary>Personalizar colores</summary>
+  <div class="custom-colors" id="custom-colors">
     <label>Fondo<input type="color" data-color="bg"></label>
     <label>Tarjetas<input type="color" data-color="card"></label>
     <label>Texto<input type="color" data-color="ink"></label>
@@ -168,7 +184,10 @@ input,select{min-height:46px;font-size:16px;padding:0 10px;border:1px solid var(
     <label>Espacios vacíos<input type="color" data-color="empty"></label>
     <label>Alertas<input type="color" data-color="warn"></label>
   </div>
+  </details>
   <p class="note" id="theme-message" role="status" aria-live="polite"></p>
+  </div>
+  </details>
 </section>
 
 <section class="card">
@@ -295,9 +314,10 @@ $("f").onsubmit=function(e){
   e.preventDefault();
   var it={id:"u"+Date.now(),t:$("ft").value,n:$("fn").value.trim()};
   if(!it.n)return;
+  if($("fimportant").checked)it.important=true;
   var s=$("fs").value;
   if(s==="one")it.date=sel;else if(s==="wk")it.wk=1;
-  S.items.push(it);save();$("fn").value="";render();
+  S.items.push(it);save();$("fn").value="";$("fimportant").checked=false;render();
 };
 var MEDIA_TYPES={
   book:{label:"Libro",unit:"páginas",done:"Páginas leídas",step:10,verb:"leídas"},
@@ -348,7 +368,9 @@ function setTheme(preset,custom){
       root.style.setProperty("--on-acc2",contrastColor(custom.acc2));
     }
   }
-  $("custom-colors").hidden=preset!=="custom";
+  $("custom-settings").hidden=preset!=="custom";
+  if(preset==="custom")$("custom-settings").open=true;
+  $("current-theme").textContent={system:"Automático",lila:"Lila",rosa:"Rosa",celeste:"Celeste",navy:"Navy",bosque:"Verde bosque",custom:"Personalizado"}[preset];
   $("theme-options").querySelectorAll("[data-preset]").forEach(function(button){
     button.setAttribute("aria-pressed",button.dataset.preset===preset?"true":"false");
   });
